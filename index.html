@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SpendWise — Spend Smart, Live Better</title>
+  <meta name="theme-color" content="#002366" />
+  <meta name="description" content="SpendWise: Mobile-first PWA for daily expenses, income, personal debts, and AI bill scanning." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F4F7FC;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* Smooth slide-up sheet animation */
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up { animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+    /* Pulse scan line for AI receipt scanner */
+    @keyframes scanLine {
+      0% { top: 0%; }
+      50% { top: 96%; }
+      100% { top: 0%; }
+    }
+    .scan-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #3b82f6, #60a5fa, transparent);
+      box-shadow: 0 0 12px #3b82f6;
+      animation: scanLine 1.8s ease-in-out infinite;
+    }
+    /* Safe bottom spacing for mobile nav */
+    .pb-safe { padding-bottom: env(safe-area-inset-bottom, 16px); }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- App Container (Centered mobile-first shell on desktop, full-bleed on mobile) -->
+  <div id="app" class="mx-auto min-h-screen max-w-md bg-[#F4F7FC] shadow-2xl relative flex flex-col">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-gradient-to-r from-[#002366] to-[#0B3D91] text-white px-4 pt-4 pb-3 rounded-b-3xl shadow-lg">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <!-- SpendWise Inline SVG App Icon -->
+            <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl shadow-md overflow-hidden ring-1 ring-white/20">
+              <svg viewBox="0 0 100 100" class="h-10 w-10" xmlns="http://www.w3.org/2000/svg" aria-label="SpendWise Icon">
+                <defs>
+                  <linearGradient id="swBg" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#0B3D91"/>
+                    <stop offset="100%" stop-color="#002366"/>
+                  </linearGradient>
+                  <linearGradient id="swGold" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#FFC107"/>
+                    <stop offset="100%" stop-color="#F59E0B"/>
+                  </linearGradient>
+                </defs>
+                <rect width="100" height="100" rx="22" fill="url(#swBg)"/>
+                <!-- Golden swoosh -->
+                <path d="M12 66 C 8 54, 24 44, 52 38 C 78 32, 92 42, 86 56 C 82 64, 70 72, 54 76 C 32 82, 16 76, 12 66 Z" fill="none" stroke="url(#swGold)" stroke-width="5.5" stroke-linecap="round"/>
+                <!-- White Receipt -->
+                <path d="M26 16 L32 20 L38 16 L44 20 L50 16 L56 20 L62 16 L68 20 L68 62 L26 62 Z" fill="#FFFFFF"/>
+                <!-- Receipt lines -->
+                <rect x="33" y="29" width="14" height="3.2" rx="1.6" fill="#94A3B8"/>
+                <rect x="33" y="36" width="14" height="3.2" rx="1.6" fill="#94A3B8"/>
+                <rect x="33" y="43" width="14" height="3.2" rx="1.6" fill="#94A3B8"/>
+                <rect x="33" y="50" width="10" height="3.2" rx="1.6" fill="#CBD5E1"/>
+                <!-- Pie chart -->
+                <circle cx="57" cy="36" r="10" fill="#0077FF"/>
+                <path d="M57 36 L57 26 A10 10 0 0 1 67 36 Z" fill="#FFA500"/>
+                <!-- Calculator -->
+                <rect x="52" y="48" width="28" height="34" rx="5" fill="#1E3A5F" stroke="#0F172A" stroke-width="2"/>
+                <rect x="56" y="52" width="20" height="7" rx="1.5" fill="#BAE6FD"/>
+                <rect x="56" y="62" width="5" height="4.5" rx="1" fill="#CBD5E1"/>
+                <rect x="63.5" y="62" width="5" height="4.5" rx="1" fill="#CBD5E1"/>
+                <rect x="71" y="62" width="5" height="4.5" rx="1" fill="#CBD5E1"/>
+                <rect x="56" y="69" width="5" height="4.5" rx="1" fill="#CBD5E1"/>
+                <rect x="63.5" y="69" width="5" height="4.5" rx="1" fill="#CBD5E1"/>
+                <rect x="71" y="69" width="5" height="9.5" rx="1" fill="#FFA500"/>
+                <rect x="56" y="75.5" width="12.5" height="3" rx="1" fill="#94A3B8"/>
+              </svg>
+            </span>
+            <div>
+              <h1 class="text-base font-extrabold leading-tight tracking-tight">
+                <span class="text-white">Spend</span><span class="text-[#FFA500]">Wise</span>
+              </h1>
+              <p id="header-subtitle" class="text-[10px] font-medium text-blue-200 tracking-wide">Spend Smart, Live Better</p>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openScannerFromHeader()" title="AI Scan Bill"
+            class="flex items-center gap-1.5 rounded-xl bg-[#F59E0B] hover:bg-[#FFA500] text-slate-900 active:scale-95 transition px-3 py-2 text-xs font-bold shadow-md">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            <span>AI Scan</span>
+          </button>
+          <button onclick="toggleCurrencyQuick()" id="currency-badge"
+            class="rounded-xl bg-white/10 border border-white/20 hover:bg-white/20 px-2.5 py-2 text-xs font-bold text-[#FFA500] transition">
+            AED
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 px-4 pt-4 pb-28 overflow-x-hidden">
+
+      <!-- VIEW 1: DASHBOARD -->
+      <section id="view-dashboard" class="space-y-4">
+        <!-- Net Balance Hero Card -->
+        <div class="rounded-3xl bg-gradient-to-br from-[#002366] via-[#0B3D91] to-[#0052cc] p-5 text-white shadow-xl relative overflow-hidden">
+          <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-[#FFA500]/20 blur-2xl"></div>
+          <div class="absolute -left-8 -bottom-8 w-28 h-28 rounded-full bg-[#0077FF]/25 blur-2xl"></div>
+          <div class="relative z-10">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium uppercase tracking-wider text-slate-300">Net Balance</span>
+              <span id="dash-month-label" class="text-[11px] bg-white/10 px-2.5 py-0.5 rounded-full text-slate-200">All Time</span>
+            </div>
+            <div id="dash-net-balance" class="mt-1 text-3xl font-extrabold tracking-tight">AED 0.00</div>
+            <div class="mt-4 grid grid-cols-3 gap-2">
+              <div class="rounded-2xl bg-white/10 backdrop-blur-sm p-2.5">
+                <p class="text-[10px] text-emerald-300 font-medium uppercase">Income</p>
+                <p id="dash-total-income" class="text-xs sm:text-sm font-bold text-white truncate mt-0.5">0.00</p>
+              </div>
+              <div class="rounded-2xl bg-white/10 backdrop-blur-sm p-2.5">
+                <p class="text-[10px] text-rose-300 font-medium uppercase">Expenses</p>
+                <p id="dash-total-expense" class="text-xs sm:text-sm font-bold text-white truncate mt-0.5">0.00</p>
+              </div>
+              <div class="rounded-2xl bg-white/10 backdrop-blur-sm p-2.5">
+                <p class="text-[10px] text-amber-300 font-medium uppercase">Net Debt</p>
+                <p id="dash-net-debt" class="text-xs sm:text-sm font-bold text-white truncate mt-0.5">0.00</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="grid grid-cols-4 gap-2">
+          <button onclick="openAddModal('expense')" class="flex flex-col items-center gap-1.5 rounded-2xl bg-white p-3 shadow-sm border border-slate-100 hover:border-rose-200 active:scale-95 transition">
+            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-50 text-rose-600 text-lg">☕</span>
+            <span class="text-[11px] font-semibold text-slate-700">Expense</span>
+          </button>
+          <button onclick="openAddModal('income')" class="flex flex-col items-center gap-1.5 rounded-2xl bg-white p-3 shadow-sm border border-slate-100 hover:border-emerald-200 active:scale-95 transition">
+            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 text-lg">💰</span>
+            <span class="text-[11px] font-semibold text-slate-700">Income</span>
+          </button>
+          <button onclick="openAddModal('debt')" class="flex flex-col items-center gap-1.5 rounded-2xl bg-white p-3 shadow-sm border border-slate-100 hover:border-amber-200 active:scale-95 transition">
+            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600 text-lg">🤝</span>
+            <span class="text-[11px] font-semibold text-slate-700">Debt</span>
+          </button>
+          <button onclick="openScannerFromHeader()" class="flex flex-col items-center gap-1.5 rounded-2xl bg-white p-3 shadow-sm border border-slate-100 hover:border-blue-200 active:scale-95 transition">
+            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600 text-lg">🧾</span>
+            <span class="text-[11px] font-semibold text-slate-700">Scan Bill</span>
+          </button>
+        </div>
+
+        <!-- Spending Breakdown -->
+        <div class="rounded-3xl bg-white p-4 shadow-sm border border-slate-100">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold text-slate-800">Expense Breakdown</h2>
+            <span class="text-[11px] font-medium text-slate-400">By category</span>
+          </div>
+          <div id="dash-category-bars" class="space-y-2.5">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="rounded-3xl bg-white p-4 shadow-sm border border-slate-100">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold text-slate-800">Recent Transactions</h2>
+            <button onclick="switchTab('transactions')" class="text-xs font-semibold text-blue-600 hover:underline">See all</button>
+          </div>
+          <div id="dash-recent-list" class="space-y-2.5">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: TRANSACTIONS -->
+      <section id="view-transactions" class="hidden space-y-3">
+        <!-- Search & Filter Card -->
+        <div class="rounded-3xl bg-white p-3.5 shadow-sm border border-slate-100 space-y-2.5">
+          <div class="relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+            </svg>
+            <input id="tx-search" type="text" placeholder="Search tea, salary, colleague..."
+              oninput="renderTransactions()"
+              class="w-full rounded-2xl bg-slate-50 border border-slate-200 pl-9 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <button onclick="setTxFilter('all')" data-filter="all" class="tx-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white whitespace-nowrap">All</button>
+            <button onclick="setTxFilter('expense')" data-filter="expense" class="tx-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">Expenses</button>
+            <button onclick="setTxFilter('income')" data-filter="income" class="tx-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">Income</button>
+            <button onclick="setTxFilter('debt')" data-filter="debt" class="tx-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">Debts</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="tx-cat-filter" onchange="renderTransactions()"
+              class="w-full rounded-xl bg-slate-50 border border-slate-200 px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="all">All Categories</option>
+            </select>
+            <input id="tx-date-filter" type="date" onchange="renderTransactions()"
+              class="w-full rounded-xl bg-slate-50 border border-slate-200 px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+        </div>
+
+        <!-- Results Header -->
+        <div class="flex items-center justify-between px-1">
+          <span id="tx-count-label" class="text-xs font-medium text-slate-500">0 records</span>
+          <button onclick="clearTxFilters()" class="text-xs font-semibold text-blue-600 hover:underline">Reset filters</button>
+        </div>
+
+        <!-- List -->
+        <div id="tx-list" class="space-y-2.5">
+          <!-- Rendered dynamically -->
+        </div>
+      </section>
+
+      <!-- VIEW 3: DEBTS -->
+      <section id="view-debts" class="hidden space-y-4">
+        <!-- Debt Summary Cards -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="rounded-3xl bg-gradient-to-br from-rose-500 to-rose-600 p-4 text-white shadow-md">
+            <p class="text-[11px] font-medium text-rose-100 uppercase">I Owe Them</p>
+            <p id="debt-owed-by-me" class="mt-1 text-lg font-extrabold">AED 0.00</p>
+            <p class="text-[10px] text-rose-100 mt-1">Company / Colleagues</p>
+          </div>
+          <div class="rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-600 p-4 text-white shadow-md">
+            <p class="text-[11px] font-medium text-emerald-100 uppercase">Owed to Me</p>
+            <p id="debt-owed-to-me" class="mt-1 text-lg font-extrabold">AED 0.00</p>
+            <p class="text-[10px] text-emerald-100 mt-1">Pending receivables</p>
+          </div>
+        </div>
+
+        <!-- Debt Status Tabs -->
+        <div class="flex items-center justify-between">
+          <div class="inline-flex rounded-2xl bg-slate-200/70 p-1">
+            <button onclick="setDebtStatusFilter('pending')" id="debt-tab-pending" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-sm">Pending</button>
+            <button onclick="setDebtStatusFilter('settled')" id="debt-tab-settled" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600">Settled</button>
+          </div>
+          <button onclick="openAddModal('debt')" class="text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-xl hover:bg-blue-100">+ Add Debt</button>
+        </div>
+
+        <div id="debt-list" class="space-y-2.5">
+          <!-- Rendered dynamically -->
+        </div>
+      </section>
+
+      <!-- VIEW 4: CATEGORIES & SETTINGS -->
+      <section id="view-settings" class="hidden space-y-4">
+        <!-- SpendWise Brand Lockup Card -->
+        <div class="rounded-3xl bg-white p-5 shadow-sm border border-slate-100 flex flex-col items-center text-center space-y-2">
+          <div class="inline-flex h-16 w-16 items-center justify-center rounded-2xl shadow-lg overflow-hidden">
+            <svg viewBox="0 0 100 100" class="h-16 w-16" xmlns="http://www.w3.org/2000/svg" aria-label="SpendWise Logo">
+              <defs>
+                <linearGradient id="swBg2" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#0B3D91"/>
+                  <stop offset="100%" stop-color="#002366"/>
+                </linearGradient>
+                <linearGradient id="swGold2" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#FFC107"/>
+                  <stop offset="100%" stop-color="#F59E0B"/>
+                </linearGradient>
+              </defs>
+              <rect width="100" height="100" rx="22" fill="url(#swBg2)"/>
+              <path d="M12 66 C 8 54, 24 44, 52 38 C 78 32, 92 42, 86 56 C 82 64, 70 72, 54 76 C 32 82, 16 76, 12 66 Z" fill="none" stroke="url(#swGold2)" stroke-width="5.5" stroke-linecap="round"/>
+              <path d="M26 16 L32 20 L38 16 L44 20 L50 16 L56 20 L62 16 L68 20 L68 62 L26 62 Z" fill="#FFFFFF"/>
+              <rect x="33" y="29" width="14" height="3.2" rx="1.6" fill="#94A3B8"/>
+              <rect x="33" y="36" width="14" height="3.2" rx="1.6" fill="#94A3B8"/>
+              <rect x="33" y="43" width="14" height="3.2" rx="1.6" fill="#94A3B8"/>
+              <rect x="33" y="50" width="10" height="3.2" rx="1.6" fill="#CBD5E1"/>
+              <circle cx="57" cy="36" r="10" fill="#0077FF"/>
+              <path d="M57 36 L57 26 A10 10 0 0 1 67 36 Z" fill="#FFA500"/>
+              <rect x="52" y="48" width="28" height="34" rx="5" fill="#1E3A5F" stroke="#0F172A" stroke-width="2"/>
+              <rect x="56" y="52" width="20" height="7" rx="1.5" fill="#BAE6FD"/>
+              <rect x="56" y="62" width="5" height="4.5" rx="1" fill="#CBD5E1"/>
+              <rect x="63.5" y="62" width="5" height="4.5" rx="1" fill="#CBD5E1"/>
+              <rect x="71" y="62" width="5" height="4.5" rx="1" fill="#CBD5E1"/>
+              <rect x="56" y="69" width="5" height="4.5" rx="1" fill="#CBD5E1"/>
+              <rect x="63.5" y="69" width="5" height="4.5" rx="1" fill="#CBD5E1"/>
+              <rect x="71" y="69" width="5" height="9.5" rx="1" fill="#FFA500"/>
+              <rect x="56" y="75.5" width="12.5" height="3" rx="1" fill="#94A3B8"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-xl font-extrabold tracking-tight">
+              <span class="text-[#0F172A]">Spend</span><span class="text-[#FFA500]">Wise</span>
+            </h2>
+            <p class="text-xs font-medium text-slate-500">Spend Smart, Live Better</p>
+          </div>
+        </div>
+
+        <!-- Custom Categories Manager -->
+        <div class="rounded-3xl bg-white p-4 shadow-sm border border-slate-100 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-[#0F172A]">Custom Categories</h2>
+              <p class="text-[11px] text-slate-500">Add emojis &amp; colors for your expenses</p>
+            </div>
+            <button onclick="openCategoryModal()" class="rounded-xl bg-[#002366] text-white px-3 py-1.5 text-xs font-semibold hover:bg-[#0B3D91]">+ New</button>
+          </div>
+            <button onclick="openCategoryModal()" class="rounded-xl bg-blue-600 text-white px-3 py-1.5 text-xs font-semibold hover:bg-blue-500">+ New</button>
+          </div>
+          <div id="settings-categories-list" class="grid grid-cols-1 gap-2 max-h-64 overflow-y-auto pr-1">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Preferences & Data -->
+        <div class="rounded-3xl bg-white p-4 shadow-sm border border-slate-100 space-y-3">
+          <h2 class="text-sm font-bold text-slate-800">Preferences &amp; Data</h2>
+          <div class="flex items-center justify-between py-1">
+            <div>
+              <p class="text-xs font-semibold text-slate-700">Default Currency</p>
+              <p class="text-[11px] text-slate-400">Switch between AED and INR</p>
+            </div>
+            <select id="settings-currency" onchange="changeCurrency(this.value)"
+              class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="AED">AED (د.إ)</option>
+              <option value="INR">INR (₹)</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+            <button onclick="exportCSV()" class="flex items-center justify-center gap-1.5 rounded-2xl bg-slate-900 text-white py-2.5 text-xs font-semibold hover:bg-slate-800 active:scale-95 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+              </svg>
+              Export CSV
+            </button>
+            <button onclick="confirmClearData()" class="flex items-center justify-center gap-1.5 rounded-2xl bg-rose-50 text-rose-600 border border-rose-200 py-2.5 text-xs font-semibold hover:bg-rose-100 active:scale-95 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+              </svg>
+              Clear Data
+            </button>
+          </div>
+        </div>
+
+        <!-- PWA Files Viewer (manifest.json & sw.js) -->
+        <div class="rounded-3xl bg-white p-4 shadow-sm border border-slate-100 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800">PWA Offline Files</h2>
+              <p class="text-[11px] text-slate-500">Dynamic manifest &amp; service worker ready</p>
+            </div>
+            <span id="pwa-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Active</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="openPwaModal('manifest')" class="rounded-2xl bg-slate-50 border border-slate-200 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100">View manifest.json</button>
+            <button onclick="openPwaModal('sw')" class="rounded-2xl bg-slate-50 border border-slate-200 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100">View sw.js</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Floating Action Button (+) -->
+    <button onclick="openAddModal('expense')" title="Add Record"
+      class="fixed bottom-20 left-1/2 -translate-x-1/2 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-[#F59E0B] to-[#FFA500] text-slate-900 shadow-xl shadow-amber-500/40 border-4 border-[#F4F7FC] hover:brightness-105 active:scale-90 transition">
+      <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+      </svg>
+    </button>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 pt-2 pb-3 pb-safe">
+      <div class="grid grid-cols-4 gap-1 items-center">
+        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn flex flex-col items-center gap-0.5 py-1 rounded-xl text-[#0077FF]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+          </svg>
+          <span class="text-[10px] font-semibold">Home</span>
+        </button>
+        <button onclick="switchTab('transactions')" id="nav-transactions" class="nav-btn flex flex-col items-center gap-0.5 py-1 rounded-xl text-slate-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+          </svg>
+          <span class="text-[10px] font-semibold">Records</span>
+        </button>
+        <button onclick="switchTab('debts')" id="nav-debts" class="nav-btn flex flex-col items-center gap-0.5 py-1 rounded-xl text-slate-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          <span class="text-[10px] font-semibold">Debts</span>
+        </button>
+        <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn flex flex-col items-center gap-0.5 py-1 rounded-xl text-slate-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          <span class="text-[10px] font-semibold">Settings</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Hidden File Input for Camera / AI Receipt Scanner -->
+    <input id="receipt-file-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleReceiptUpload(event)" />
+
+    <!-- MODAL: ADD / EDIT RECORD -->
+    <div id="record-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm">
+      <div class="animate-slide-up w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-white p-5 max-h-[92vh] overflow-y-auto shadow-2xl">
+        <div class="flex items-center justify-between mb-3">
+          <h3 id="record-modal-title" class="text-base font-bold text-slate-900">Add Record</h3>
+          <button onclick="closeRecordModal()" class="p-1.5 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- AI Receipt Scanner Banner inside modal -->
+        <div id="ai-scan-box" class="mb-3 rounded-2xl border border-dashed border-blue-300 bg-blue-50/70 p-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white text-base">✨</span>
+              <div>
+                <p class="text-xs font-bold text-slate-800">AI Bill Scanner</p>
+                <p class="text-[10px] text-slate-500">Snap a receipt to auto-fill details</p>
+              </div>
+            </div>
+            <button type="button" onclick="triggerReceiptInput()"
+              class="shrink-0 rounded-xl bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 text-xs font-semibold shadow-sm active:scale-95 transition">
+              Scan Photo
+            </button>
+          </div>
+          <!-- Scanning Preview / Loading State -->
+          <div id="scan-preview-wrap" class="hidden mt-3 relative rounded-xl overflow-hidden border border-blue-200 bg-slate-900 max-h-40 flex items-center justify-center">
+            <img id="scan-preview-img" src="" alt="Receipt preview" class="max-h-40 w-full object-contain opacity-85" />
+            <div id="scan-overlay" class="hidden absolute inset-0 bg-slate-900/40 flex flex-col items-center justify-center">
+              <div class="scan-line"></div>
+              <span class="rounded-full bg-slate-900/80 text-white text-[11px] font-semibold px-3 py-1 backdrop-blur-sm">Analyzing receipt with AI...</span>
+            </div>
+          </div>
+          <p id="scan-status-msg" class="hidden mt-2 text-[11px] font-medium text-blue-700"></p>
+        </div>
+
+        <!-- Type Selector -->
+        <div class="grid grid-cols-3 gap-1.5 rounded-2xl bg-slate-100 p-1 mb-4">
+          <button type="button" onclick="setRecordType('expense')" id="type-btn-expense" class="py-2 rounded-xl text-xs font-bold bg-white text-rose-600 shadow-sm">Expense</button>
+          <button type="button" onclick="setRecordType('income')" id="type-btn-income" class="py-2 rounded-xl text-xs font-bold text-slate-500">Income</button>
+          <button type="button" onclick="setRecordType('debt')" id="type-btn-debt" class="py-2 rounded-xl text-xs font-bold text-slate-500">Debt</button>
+        </div>
+
+        <form id="record-form" onsubmit="saveRecord(event)" class="space-y-3">
+          <input type="hidden" id="rec-id" />
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Amount (<span id="form-currency-label">AED</span>) *</label>
+              <input id="rec-amount" type="number" step="0.01" min="0.01" required placeholder="0.00"
+                class="w-full rounded-2xl bg-slate-50 border border-slate-200 px-3 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Date *</label>
+              <input id="rec-date" type="date" required
+                class="w-full rounded-2xl bg-slate-50 border border-slate-200 px-3 py-2.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Description / Merchant *</label>
+            <input id="rec-title" type="text" required placeholder="e.g., Karak Tea, Monthly Salary, Carrefour"
+              class="w-full rounded-2xl bg-slate-50 border border-slate-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Category *</label>
+            <select id="rec-category" required
+              class="w-full rounded-2xl bg-slate-50 border border-slate-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </select>
+          </div>
+
+          <!-- Debt-Specific Fields -->
+          <div id="debt-extra-fields" class="hidden space-y-3 rounded-2xl bg-amber-50/70 border border-amber-200 p-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-amber-900 mb-1">Company / Colleague Name *</label>
+              <input id="rec-person" type="text" placeholder="e.g., Ahmed (Colleague), My Company"
+                class="w-full rounded-xl bg-white border border-amber-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-semibold text-amber-900 mb-1">Direction</label>
+                <select id="rec-debt-dir" class="w-full rounded-xl bg-white border border-amber-200 px-2.5 py-2 text-xs font-medium">
+                  <option value="owed_by_me">I owe them (Borrowed)</option>
+                  <option value="owed_to_me">Owed to me (Lent)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-amber-900 mb-1">Status</label>
+                <select id="rec-debt-status" class="w-full rounded-xl bg-white border border-amber-200 px-2.5 py-2 text-xs font-medium">
+                  <option value="pending">Pending</option>
+                  <option value="settled">Settled</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex gap-2 pt-2">
+            <button type="button" onclick="closeRecordModal()" class="flex-1 rounded-2xl bg-slate-100 py-3 text-xs font-bold text-slate-600 hover:bg-slate-200">Cancel</button>
+            <button type="submit" class="flex-1 rounded-2xl bg-slate-900 py-3 text-xs font-bold text-white shadow-md hover:bg-slate-800 active:scale-95 transition">Save Record</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL: ADD CATEGORY -->
+    <div id="category-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+      <div class="w-full max-w-sm rounded-3xl bg-white p-5 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-slate-900">New Category</h3>
+          <button onclick="closeCategoryModal()" class="p-1.5 rounded-full bg-slate-100 text-slate-500">✕</button>
+        </div>
+        <form onsubmit="saveCategory(event)" class="space-y-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Category Name *</label>
+            <input id="cat-name" type="text" required placeholder="e.g., Coffee, Freelance, Rent"
+              class="w-full rounded-2xl bg-slate-50 border border-slate-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Emoji</label>
+              <input id="cat-icon" type="text" value="🏷️" maxlength="4"
+                class="w-full rounded-2xl bg-slate-50 border border-slate-200 px-3 py-2 text-center text-lg" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Type</label>
+              <select id="cat-type" class="w-full rounded-2xl bg-slate-50 border border-slate-200 px-2 py-2.5 text-xs font-medium">
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+                <option value="debt">Debt</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Color</label>
+              <input id="cat-color" type="color" value="#3b82f6"
+                class="w-full h-10 rounded-xl border border-slate-200 cursor-pointer p-0.5 bg-white" />
+            </div>
+          </div>
+          <div class="flex gap-2 pt-2">
+            <button type="button" onclick="closeCategoryModal()" class="flex-1 rounded-2xl bg-slate-100 py-2.5 text-xs font-bold text-slate-600">Cancel</button>
+            <button type="submit" class="flex-1 rounded-2xl bg-blue-600 py-2.5 text-xs font-bold text-white shadow-md hover:bg-blue-500">Add Category</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL: PWA FILE VIEWER -->
+    <div id="pwa-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+      <div class="w-full max-w-md rounded-3xl bg-white p-5 shadow-2xl space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 id="pwa-modal-title" class="text-sm font-bold text-slate-900">manifest.json</h3>
+          <button onclick="document.getElementById('pwa-modal').classList.add('hidden')" class="p-1.5 rounded-full bg-slate-100 text-slate-500">✕</button>
+        </div>
+        <pre id="pwa-modal-code" class="bg-slate-900 text-emerald-300 text-[11px] p-3.5 rounded-2xl overflow-x-auto max-h-72 font-mono"></pre>
+        <div class="flex gap-2">
+          <button onclick="copyPwaCode()" class="flex-1 rounded-2xl bg-slate-100 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-200">Copy Code</button>
+          <button onclick="downloadPwaCode()" class="flex-1 rounded-2xl bg-blue-600 py-2.5 text-xs font-bold text-white hover:bg-blue-500">Download File</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[60] rounded-2xl bg-slate-900 text-white px-4 py-2.5 text-xs font-semibold shadow-xl transition-all"></div>
+
+  </div>
+
+  <script>
+    /* =====================================================================
+       STATE & DEFAULT DATA (localStorage persistence)
+    ===================================================================== */
+    const STORAGE_KEY = 'spendwise_pwa_v1';
+
+    const DEFAULT_CATEGORIES = [
+      { id: 'c_salary', name: 'Salary', icon: '💼', type: 'income', color: '#10b981' },
+      { id: 'c_bonus', name: 'Bonus', icon: '🎉', type: 'income', color: '#059669' },
+      { id: 'c_tea', name: 'Tea & Snacks', icon: '☕', type: 'expense', color: '#f59e0b' },
+      { id: 'c_food', name: 'Food & Dining', icon: '🍽️', type: 'expense', color: '#ef4444' },
+      { id: 'c_grocery', name: 'Groceries', icon: '🛒', type: 'expense', color: '#3b82f6' },
+      { id: 'c_transport', name: 'Transport', icon: '🚗', type: 'expense', color: '#6366f1' },
+      { id: 'c_utils', name: 'Utilities', icon: '💡', type: 'expense', color: '#8b5cf6' },
+      { id: 'c_debt_comp', name: 'Company Advance', icon: '🏢', type: 'debt', color: '#0f172a' },
+      { id: 'c_debt_col', name: 'Colleague Loan', icon: '🤝', type: 'debt', color: '#d97706' }
+    ];
+
+    const todayStr = new Date().toISOString().split('T')[0];
+
+    const DEFAULT_RECORDS = [
+      { id: 'r1', type: 'income', title: 'Monthly Salary', amount: 8500, categoryId: 'c_salary', date: todayStr },
+      { id: 'r2', type: 'expense', title: 'Karak Tea & Samosa', amount: 12, categoryId: 'c_tea', date: todayStr },
+      { id: 'r3', type: 'expense', title: 'Office Lunch', amount: 35, categoryId: 'c_food', date: todayStr },
+      { id: 'r4', type: 'debt', title: 'Borrowed for taxi', amount: 50, categoryId: 'c_debt_col', date: todayStr, person: 'Rahul (Colleague)', debtDir: 'owed_by_me', debtStatus: 'pending' },
+      { id: 'r5', type: 'debt', title: 'Lent for lunch', amount: 40, categoryId: 'c_debt_col', date: todayStr, person: 'Tariq (Colleague)', debtDir: 'owed_to_me', debtStatus: 'pending' }
+    ];
+
+    let state = {
+      currency: 'AED',
+      categories: [],
+      records: []
+    };
+
+    let currentTab = 'dashboard';
+    let currentTxFilter = 'all';
+    let currentDebtStatus = 'pending';
+    let currentRecordType = 'expense';
+    let currentPwaFile = 'manifest';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.currency = parsed.currency || 'AED';
+          state.categories = Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : [...DEFAULT_CATEGORIES];
+          state.records = Array.isArray(parsed.records) ? parsed.records : [...DEFAULT_RECORDS];
+        } else {
+          state = {
+            currency: 'AED',
+            categories: [...DEFAULT_CATEGORIES],
+            records: [...DEFAULT_RECORDS]
+          };
+          saveState();
+        }
+      } catch (e) {
+        state = { currency: 'AED', categories: [...DEFAULT_CATEGORIES], records: [...DEFAULT_RECORDS] };
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Storage quota exceeded');
+      }
+    }
+
+    /* =====================================================================
+       FORMATTING & HELPERS
+    ===================================================================== */
+    function formatMoney(amount, withCode = true) {
+      const num = Number(amount || 0);
+      const formatted = num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return withCode ? `${state.currency} ${formatted}` : formatted;
+    }
+
+    function getCategory(id) {
+      return state.categories.find(c => c.id === id) || { name: 'General', icon: '🏷️', color: '#64748b', type: 'expense' };
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
+    /* =====================================================================
+       NAVIGATION
+    ===================================================================== */
+    function switchTab(tab) {
+      currentTab = tab;
+      ['dashboard', 'transactions', 'debts', 'settings'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`nav-${t}`);
+        if (t === tab) {
+          btn.classList.add('text-[#0077FF]');
+          btn.classList.remove('text-slate-400');
+        } else {
+          btn.classList.remove('text-[#0077FF]');
+          btn.classList.add('text-slate-400');
+        }
+      });
+      renderAll();
+    }
+
+    /* =====================================================================
+       RENDERING
+    ===================================================================== */
+    function renderAll() {
+      document.getElementById('currency-badge').textContent = state.currency;
+      document.getElementById('settings-currency').value = state.currency;
+      document.getElementById('form-currency-label').textContent = state.currency;
+      renderDashboard();
+      renderTxCategoryFilter();
+      renderTransactions();
+      renderDebts();
+      renderSettingsCategories();
+    }
+
+    function renderDashboard() {
+      let totalIncome = 0, totalExpense = 0, owedByMe = 0, owedToMe = 0;
+      const catTotals = {};
+
+      state.records.forEach(r => {
+        const amt = Number(r.amount || 0);
+        if (r.type === 'income') totalIncome += amt;
+        else if (r.type === 'expense') {
+          totalExpense += amt;
+          catTotals[r.categoryId] = (catTotals[r.categoryId] || 0) + amt;
+        } else if (r.type === 'debt' && r.debtStatus !== 'settled') {
+          if (r.debtDir === 'owed_to_me') owedToMe += amt;
+          else owedByMe += amt;
+        }
+      });
+
+      const netBalance = totalIncome - totalExpense;
+      const netDebt = owedToMe - owedByMe;
+
+      document.getElementById('dash-net-balance').textContent = formatMoney(netBalance);
+      document.getElementById('dash-total-income').textContent = formatMoney(totalIncome, false);
+      document.getElementById('dash-total-expense').textContent = formatMoney(totalExpense, false);
+      document.getElementById('dash-net-debt').textContent = (netDebt >= 0 ? '+' : '') + formatMoney(netDebt, false);
+
+      // Category breakdown bars
+      const barContainer = document.getElementById('dash-category-bars');
+      const entries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+      if (!entries.length) {
+        barContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">No expenses recorded yet.</p>`;
+      } else {
+        barContainer.innerHTML = entries.slice(0, 5).map(([catId, val]) => {
+          const cat = getCategory(catId);
+          const pct = totalExpense > 0 ? Math.round((val / totalExpense) * 100) : 0;
+          return `
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="font-semibold text-slate-700 flex items-center gap-1.5"><span>${cat.icon}</span>${escapeHtml(cat.name)}</span>
+                <span class="font-bold text-slate-800">${formatMoney(val)} <span class="text-[10px] font-medium text-slate-400">(${pct}%)</span></span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-500" style="width:${pct}%; background-color:${cat.color}"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Recent 5 transactions
+      const recentList = document.getElementById('dash-recent-list');
+      const sorted = [...state.records].sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.id.localeCompare(a.id)).slice(0, 5);
+      if (!sorted.length) {
+        recentList.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Tap + to add your first record.</p>`;
+      } else {
+        recentList.innerHTML = sorted.map(r => renderRecordCard(r)).join('');
+      }
+    }
+
+    function renderRecordCard(r) {
+      const cat = getCategory(r.categoryId);
+      const isIncome = r.type === 'income';
+      const isDebt = r.type === 'debt';
+      const amountClass = isIncome ? 'text-emerald-600' : (isDebt ? 'text-amber-600' : 'text-rose-600');
+      const prefix = isIncome ? '+' : (isDebt ? '' : '-');
+      const subtitle = isDebt
+        ? `${escapeHtml(r.person || 'Unknown')} · ${r.debtDir === 'owed_to_me' ? 'Owed to me' : 'I owe them'}`
+        : `${escapeHtml(cat.name)} · ${r.date}`;
+
+      return `
+        <div class="flex items-center justify-between gap-3 rounded-2xl bg-slate-50/80 hover:bg-slate-100/80 border border-slate-100 p-3 transition">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-lg shadow-sm bg-white" style="border-left: 3px solid ${cat.color}">${cat.icon}</span>
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(r.title)}</p>
+              <p class="text-[11px] text-slate-500 truncate">${subtitle}</p>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <p class="text-xs font-extrabold ${amountClass}">${prefix}${formatMoney(r.amount)}</p>
+            <div class="flex items-center justify-end gap-2 mt-1">
+              ${isDebt && r.debtStatus !== 'settled'
+                ? `<button onclick="toggleDebtSettled('${r.id}')" class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-md">Settle</button>`
+                : ''}
+              <button onclick="openEditModal('${r.id}')" class="text-[10px] font-semibold text-blue-600 hover:underline">Edit</button>
+              <button onclick="deleteRecord('${r.id}')" class="text-[10px] font-semibold text-rose-500 hover:underline">Del</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTxCategoryFilter() {
+      const sel = document.getElementById('tx-cat-filter');
+      const prev = sel.value || 'all';
+      sel.innerHTML = `<option value="all">All Categories</option>` +
+        state.categories.map(c => `<option value="${c.id}">${c.icon} ${escapeHtml(c.name)}</option>`).join('');
+      sel.value = [...sel.options].some(o => o.value === prev) ? prev : 'all';
+    }
+
+    function setTxFilter(filter) {
+      currentTxFilter = filter;
+      document.querySelectorAll('.tx-filter-btn').forEach(btn => {
+        if (btn.dataset.filter === filter) {
+          btn.className = 'tx-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white whitespace-nowrap';
+        } else {
+          btn.className = 'tx-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap';
+        }
+      });
+      renderTransactions();
+    }
+
+    function clearTxFilters() {
+      document.getElementById('tx-search').value = '';
+      document.getElementById('tx-cat-filter').value = 'all';
+      document.getElementById('tx-date-filter').value = '';
+      setTxFilter('all');
+    }
+
+    function renderTransactions() {
+      const q = (document.getElementById('tx-search').value || '').toLowerCase().trim();
+      const catFilter = document.getElementById('tx-cat-filter').value;
+      const dateFilter = document.getElementById('tx-date-filter').value;
+
+      let filtered = state.records.filter(r => {
+        if (currentTxFilter !== 'all' && r.type !== currentTxFilter) return false;
+        if (catFilter !== 'all' && r.categoryId !== catFilter) return false;
+        if (dateFilter && r.date !== dateFilter) return false;
+        if (q) {
+          const catName = getCategory(r.categoryId).name.toLowerCase();
+          const hay = `${r.title} ${r.person || ''} ${catName} ${r.type}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.id.localeCompare(a.id));
+      document.getElementById('tx-count-label').textContent = `${filtered.length} record${filtered.length === 1 ? '' : 's'}`;
+      const list = document.getElementById('tx-list');
+      list.innerHTML = filtered.length
+        ? filtered.map(r => renderRecordCard(r)).join('')
+        : `<div class="rounded-3xl bg-white p-6 text-center text-xs text-slate-400 border border-slate-100">No matching records found.</div>`;
+    }
+
+    function setDebtStatusFilter(status) {
+      currentDebtStatus = status;
+      const pBtn = document.getElementById('debt-tab-pending');
+      const sBtn = document.getElementById('debt-tab-settled');
+      if (status === 'pending') {
+        pBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-sm';
+        sBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600';
+      } else {
+        sBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-sm';
+        pBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600';
+      }
+      renderDebts();
+    }
+
+    function renderDebts() {
+      let owedByMe = 0, owedToMe = 0;
+      const debts = state.records.filter(r => r.type === 'debt');
+      debts.forEach(d => {
+        if (d.debtStatus !== 'settled') {
+          if (d.debtDir === 'owed_to_me') owedToMe += Number(d.amount || 0);
+          else owedByMe += Number(d.amount || 0);
+        }
+      });
+      document.getElementById('debt-owed-by-me').textContent = formatMoney(owedByMe);
+      document.getElementById('debt-owed-to-me').textContent = formatMoney(owedToMe);
+
+      const listData = debts.filter(d => (d.debtStatus || 'pending') === currentDebtStatus);
+      const list = document.getElementById('debt-list');
+      if (!listData.length) {
+        list.innerHTML = `<div class="rounded-3xl bg-white p-6 text-center text-xs text-slate-400 border border-slate-100">No ${currentDebtStatus} debts.</div>`;
+        return;
+      }
+      list.innerHTML = listData.map(d => {
+        const isOwedToMe = d.debtDir === 'owed_to_me';
+        const isSettled = d.debtStatus === 'settled';
+        return `
+          <div class="rounded-2xl bg-white p-3.5 shadow-sm border border-slate-100 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(d.person || 'Unknown')}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isOwedToMe ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">
+                  ${isOwedToMe ? 'Owed to me' : 'I owe'}
+                </span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5 truncate">${escapeHtml(d.title)} · ${d.date}</p>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="text-sm font-extrabold ${isOwedToMe ? 'text-emerald-600' : 'text-rose-600'}">${formatMoney(d.amount)}</p>
+              <div class="flex items-center justify-end gap-1.5 mt-1">
+                <button onclick="toggleDebtSettled('${d.id}')" class="rounded-lg px-2 py-0.5 text-[10px] font-bold ${isSettled ? 'bg-slate-100 text-slate-600' : 'bg-emerald-600 text-white'}">
+                  ${isSettled ? 'Reopen' : 'Mark Settled'}
+                </button>
+                <button onclick="deleteRecord('${d.id}')" class="text-[10px] text-rose-500 font-semibold px-1">Del</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSettingsCategories() {
+      const el = document.getElementById('settings-categories-list');
+      el.innerHTML = state.categories.map(c => `
+        <div class="flex items-center justify-between rounded-2xl bg-slate-50 border border-slate-100 px-3 py-2">
+          <div class="flex items-center gap-2.5">
+            <span class="h-8 w-8 rounded-xl bg-white flex items-center justify-center text-base shadow-sm" style="border-left: 3px solid ${c.color}">${c.icon}</span>
+            <div>
+              <p class="text-xs font-bold text-slate-800">${escapeHtml(c.name)}</p>
+              <p class="text-[10px] text-slate-400 uppercase">${c.type}</p>
+            </div>
+          </div>
+          <button onclick="deleteCategory('${c.id}')" class="text-xs text-rose-500 font-semibold px-2 py-1 rounded-lg hover:bg-rose-50">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    /* =====================================================================
+       CRUD: RECORDS & DEBTS
+    ===================================================================== */
+    function openAddModal(type = 'expense') {
+      document.getElementById('record-modal-title').textContent = 'Add Record';
+      document.getElementById('rec-id').value = '';
+      document.getElementById('rec-amount').value = '';
+      document.getElementById('rec-title').value = '';
+      document.getElementById('rec-date').value = todayStr;
+      document.getElementById('rec-person').value = '';
+      document.getElementById('rec-debt-dir').value = 'owed_by_me';
+      document.getElementById('rec-debt-status').value = 'pending';
+      resetScanUI();
+      setRecordType(type);
+      document.getElementById('record-modal').classList.remove('hidden');
+    }
+
+    function openEditModal(id) {
+      const r = state.records.find(x => x.id === id);
+      if (!r) return;
+      document.getElementById('record-modal-title').textContent = 'Edit Record';
+      document.getElementById('rec-id').value = r.id;
+      document.getElementById('rec-amount').value = r.amount;
+      document.getElementById('rec-title').value = r.title;
+      document.getElementById('rec-date').value = r.date || todayStr;
+      document.getElementById('rec-person').value = r.person || '';
+      document.getElementById('rec-debt-dir').value = r.debtDir || 'owed_by_me';
+      document.getElementById('rec-debt-status').value = r.debtStatus || 'pending';
+      resetScanUI();
+      setRecordType(r.type);
+      document.getElementById('rec-category').value = r.categoryId;
+      document.getElementById('record-modal').classList.remove('hidden');
+    }
+
+    function closeRecordModal() {
+      document.getElementById('record-modal').classList.add('hidden');
+    }
+
+    function setRecordType(type) {
+      currentRecordType = type;
+      const styles = {
+        expense: 'text-rose-600',
+        income: 'text-emerald-600',
+        debt: 'text-amber-600'
+      };
+      ['expense', 'income', 'debt'].forEach(t => {
+        const btn = document.getElementById(`type-btn-${t}`);
+        btn.className = t === type
+          ? `py-2 rounded-xl text-xs font-bold bg-white ${styles[t]} shadow-sm`
+          : 'py-2 rounded-xl text-xs font-bold text-slate-500';
+      });
+      document.getElementById('debt-extra-fields').classList.toggle('hidden', type !== 'debt');
+      document.getElementById('ai-scan-box').classList.toggle('hidden', type !== 'expense');
+
+      const catSel = document.getElementById('rec-category');
+      const cats = state.categories.filter(c => c.type === type);
+      const list = cats.length ? cats : state.categories;
+      catSel.innerHTML = list.map(c => `<option value="${c.id}">${c.icon} ${escapeHtml(c.name)}</option>`).join('');
+    }
+
+    function saveRecord(e) {
+      e.preventDefault();
+      const id = document.getElementById('rec-id').value;
+      const amount = parseFloat(document.getElementById('rec-amount').value);
+      const title = document.getElementById('rec-title').value.trim();
+      const date = document.getElementById('rec-date').value;
+      const categoryId = document.getElementById('rec-category').value;
+
+      if (!amount || amount <= 0 || !title) {
+        showToast('Please enter valid details');
+        return;
+      }
+
+      const payload = {
+        id: id || 'r_' + Date.now(),
+        type: currentRecordType,
+        title,
+        amount,
+        date,
+        categoryId
+      };
+
+      if (currentRecordType === 'debt') {
+        payload.person = document.getElementById('rec-person').value.trim() || 'Company / Colleague';
+        payload.debtDir = document.getElementById('rec-debt-dir').value;
+        payload.debtStatus = document.getElementById('rec-debt-status').value;
+      }
+
+      if (id) {
+        const idx = state.records.findIndex(x => x.id === id);
+        if (idx > -1) state.records[idx] = payload;
+        showToast('Record updated');
+      } else {
+        state.records.push(payload);
+        showToast('Record saved');
+      }
+
+      saveState();
+      closeRecordModal();
+      renderAll();
+    }
+
+    function deleteRecord(id) {
+      state.records = state.records.filter(r => r.id !== id);
+      saveState();
+      renderAll();
+      showToast('Record deleted');
+    }
+
+    function toggleDebtSettled(id) {
+      const r = state.records.find(x => x.id === id);
+      if (!r) return;
+      r.debtStatus = r.debtStatus === 'settled' ? 'pending' : 'settled';
+      saveState();
+      renderAll();
+      showToast(r.debtStatus === 'settled' ? 'Marked as settled!' : 'Debt reopened');
+    }
+
+    /* =====================================================================
+       CRUD: CUSTOM CATEGORIES
+    ===================================================================== */
+    function openCategoryModal() {
+      document.getElementById('cat-name').value = '';
+      document.getElementById('cat-icon').value = '🏷️';
+      document.getElementById('category-modal').classList.remove('hidden');
+    }
+
+    function closeCategoryModal() {
+      document.getElementById('category-modal').classList.add('hidden');
+    }
+
+    function saveCategory(e) {
+      e.preventDefault();
+      const name = document.getElementById('cat-name').value.trim();
+      const icon = document.getElementById('cat-icon').value.trim() || '🏷️';
+      const type = document.getElementById('cat-type').value;
+      const color = document.getElementById('cat-color').value || '#3b82f6';
+      if (!name) return;
+
+      state.categories.push({ id: 'c_' + Date.now(), name, icon, type, color });
+      saveState();
+      closeCategoryModal();
+      renderAll();
+      showToast('Category added');
+    }
+
+    function deleteCategory(id) {
+      if (state.categories.length <= 1) {
+        showToast('Keep at least one category');
+        return;
+      }
+      state.categories = state.categories.filter(c => c.id !== id);
+      saveState();
+      renderAll();
+      showToast('Category removed');
+    }
+
+    /* =====================================================================
+       CURRENCY & EXPORT
+    ===================================================================== */
+    function changeCurrency(val) {
+      state.currency = val;
+      saveState();
+      renderAll();
+      showToast(`Currency set to ${val}`);
+    }
+
+    function toggleCurrencyQuick() {
+      changeCurrency(state.currency === 'AED' ? 'INR' : 'AED');
+    }
+
+    function exportCSV() {
+      const headers = ['Date', 'Type', 'Title', 'Amount', 'Currency', 'Category', 'Person', 'Direction', 'Status'];
+      const rows = state.records.map(r => [
+        r.date,
+        r.type,
+        `"${(r.title || '').replace(/"/g, '""')}"`,
+        r.amount,
+        state.currency,
+        `"${getCategory(r.categoryId).name}"`,
+        `"${(r.person || '').replace(/"/g, '""')}"`,
+        r.debtDir || '',
+        r.debtStatus || ''
+      ].join(','));
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `spendwise-records.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV exported');
+    }
+
+    function confirmClearData() {
+      state.records = [];
+      saveState();
+      renderAll();
+      showToast('All records cleared');
+    }
+
+    /* =====================================================================
+       AI RECEIPT / BILL SCANNER (Gemini API Integration)
+    ===================================================================== */
+    function openScannerFromHeader() {
+      openAddModal('expense');
+      setTimeout(() => triggerReceiptInput(), 150);
+    }
+
+    function triggerReceiptInput() {
+      const input = document.getElementById('receipt-file-input');
+      input.value = '';
+      input.click();
+    }
+
+    function resetScanUI() {
+      document.getElementById('scan-preview-wrap').classList.add('hidden');
+      document.getElementById('scan-overlay').classList.add('hidden');
+      document.getElementById('scan-status-msg').classList.add('hidden');
+    }
+
+    async function handleReceiptUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const dataUrl = e.target.result;
+        const base64Data = dataUrl.split(',')[1];
+        const mimeType = file.type || 'image/jpeg';
+
+        // Show thumbnail + scanning overlay
+        document.getElementById('scan-preview-img').src = dataUrl;
+        document.getElementById('scan-preview-wrap').classList.remove('hidden');
+        document.getElementById('scan-overlay').classList.remove('hidden');
+        const statusEl = document.getElementById('scan-status-msg');
+        statusEl.textContent = 'Reading bill details...';
+        statusEl.classList.remove('hidden');
+
+        try {
+          const catNames = state.categories.filter(c => c.type === 'expense').map(c => c.name).join(', ');
+          const prompt = `Analyze this receipt or bill image and extract: merchant/description, total amount (number only), date (YYYY-MM-DD format if visible, otherwise "${todayStr}"), and best matching category from [${catNames}]. Respond ONLY as JSON with keys: title, amount, date, category.`;
+
+          const apiKey = "";
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+          const payload = {
+            contents: [{
+              role: 'user',
+              parts: [
+                { text: prompt },
+                { inlineData: { mimeType, data: base64Data } }
+              ]
+            }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              responseSchema: {
+                type: 'OBJECT',
+                properties: {
+                  title: { type: 'STRING' },
+                  amount: { type: 'NUMBER' },
+                  date: { type: 'STRING' },
+                  category: { type: 'STRING' }
+                }
+              }
+            }
+          };
+
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!res.ok) throw new Error('API request failed');
+          const result = await res.json();
+          const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error('No data extracted');
+
+          const parsed = JSON.parse(text);
+          if (parsed.title) document.getElementById('rec-title').value = parsed.title;
+          if (parsed.amount) document.getElementById('rec-amount').value = Number(parsed.amount).toFixed(2);
+          if (parsed.date && /^\d{4}-\d{2}-\d{2}$/.test(parsed.date)) {
+            document.getElementById('rec-date').value = parsed.date;
+          }
+          if (parsed.category) {
+            const match = state.categories.find(c =>
+              c.name.toLowerCase() === String(parsed.category).toLowerCase() ||
+              c.name.toLowerCase().includes(String(parsed.category).toLowerCase())
+            );
+            if (match) document.getElementById('rec-category').value = match.id;
+          }
+
+          statusEl.textContent = '✓ Auto-filled! Please review and tap Save Record.';
+          statusEl.className = 'mt-2 text-[11px] font-semibold text-emerald-700';
+          showToast('Receipt scanned successfully');
+        } catch (err) {
+          statusEl.textContent = 'Could not auto-read receipt. Please enter details manually.';
+          statusEl.className = 'mt-2 text-[11px] font-medium text-amber-700';
+        } finally {
+          document.getElementById('scan-overlay').classList.add('hidden');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    /* =====================================================================
+       PWA SETUP (Dynamic manifest.json & sw.js)
+    ===================================================================== */
+    const MANIFEST_CONTENT = JSON.stringify({
+      name: "SpendWise — Daily Expense & Debt Tracker",
+      short_name: "SpendWise",
+      start_url: "./",
+      display: "standalone",
+      background_color: "#F4F7FC",
+      theme_color: "#002366",
+      description: "Spend Smart, Live Better. Offline-capable PWA for daily expenses, income, and personal debts.",
+      icons: [
+        {
+          src: "spendwise-icon.png",
+          sizes: "512x512",
+          type: "image/png"
+        },
+        {
+          src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='40' fill='%23002366'/><text x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23FFA500' font-size='72' font-family='sans-serif' font-weight='bold'>SW</text></svg>",
+          sizes: "192x192",
+          type: "image/svg+xml"
+        }
+      ]
+    }, null, 2);
+
+    const SW_CONTENT = `const CACHE_NAME = 'spendwise-v1';
+const ASSETS = ['./', './index.html', './spendwise-icon.png'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (event) => {
+  event.respondWith(
+    caches.match(event.request).then((cached) => cached || fetch(event.request))
+  );
+});`;
+
+    function initPWA() {
+      // Dynamically attach manifest via Blob URL
+      try {
+        const blob = new Blob([MANIFEST_CONTENT], { type: 'application/json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {}
+
+      // Safely register inline Service Worker if supported
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        try {
+          const swBlob = new Blob([SW_CONTENT], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {
+            // Silently ignore in sandboxed iframe environments
+          });
+        } catch (e) {}
+      }
+    }
+
+    function openPwaModal(type) {
+      currentPwaFile = type;
+      document.getElementById('pwa-modal-title').textContent = type === 'manifest' ? 'manifest.json' : 'sw.js';
+      document.getElementById('pwa-modal-code').textContent = type === 'manifest' ? MANIFEST_CONTENT : SW_CONTENT;
+      document.getElementById('pwa-modal').classList.remove('hidden');
+    }
+
+    function copyPwaCode() {
+      const code = currentPwaFile === 'manifest' ? MANIFEST_CONTENT : SW_CONTENT;
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Copied to clipboard');
+    }
+
+    function downloadPwaCode() {
+      const isManifest = currentPwaFile === 'manifest';
+      const blob = new Blob([isManifest ? MANIFEST_CONTENT : SW_CONTENT], {
+        type: isManifest ? 'application/json' : 'application/javascript'
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = isManifest ? 'manifest.json' : 'sw.js';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    /* =====================================================================
+       BOOT
+    ===================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderAll();
+      initPWA();
+    });
+  </script>
+</body>
+</html>
